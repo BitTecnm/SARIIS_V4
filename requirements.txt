@@ -17,9 +17,11 @@ blinker==1.9.0                  # Signal support
 colorama==0.4.6                 # Terminal colors (cross-platform)
 
 # ==================== DEVELOPMENT ====================
-# Descomenta para desarrollo:
 flask-cors==4.0.0              # CORS support
 python-dotenv==1.0.0           # Environment variables
+
+# ==================== SECURITY ====================
+bcrypt==4.1.2                  # Password hashing
 
 # ==================== PRODUCTION ====================
 # Descomenta para producción:
