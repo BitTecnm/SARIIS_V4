@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Analíticas y Estadísticas Dirección ITM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<header class="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
+<div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="flex h-12 w-12 items-center justify-center">
+<img alt="Logotipo Oficial Instituto Tecnológico de Minatitlán" class="h-full w-full object-contain filter drop-shadow-sm" src="https://minatitlan.tecnm.mx/wp-content/uploads/2023/01/Logo.png"/>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">TecNM Minatitlán</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">Dirección - Panel de Inteligencia</p>
+</div>
+</div>
+<nav class="hidden md:flex flex-wrap items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 dark:border-slate-700 dark:bg-slate-800/60">
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('admin_home') }}">Inicio admin</a>
+<a class="rounded-full px-4 py-2 text-sm font-semibold text-primary dark:text-blue-400" href="{{ url_for('direccion') }}">Analíticas</a>
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('admin_reportes') }}">Reportes</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-3 border-l border-slate-200 pl-4 dark:border-slate-800">
+<a class="text-sm font-bold text-red-600 hover:text-red-700" href="{{ url_for('logout') }}">Salir</a>
+<div class="hidden h-8 w-px bg-slate-200 sm:block dark:bg-slate-700"></div>
+<div class="flex flex-col items-end hidden sm:flex">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Dirección General</span>
+<span class="text-xs text-slate-500 dark:text-slate-400">Administrador</span>
+</div>
+<div class="h-10 w-10 overflow-hidden rounded-full border-2 border-primary/20 bg-primary/10 dark:border-primary/20 dark:bg-primary/20">
+<img class="h-full w-full object-cover" src="https://ui-avatars.com/api/?name=Administrador&background=1B396A&color=fff&rounded=true&size=80" alt="Avatar Administrador">
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-8">
+<div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+<div>
+<h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Panel de Analíticas</h2>
+<p class="text-slate-500 dark:text-slate-400">Resumen ejecutivo del estado de las instalaciones del ITM.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+<span class="material-symbols-outlined text-[20px]">calendar_month</span>
+</span>
+<select id="select-semestre" class="h-10 rounded-lg border border-slate-200 bg-white pl-10 pr-8 text-sm font-medium text-slate-700 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 outline-none cursor-pointer appearance-none min-w-[180px]">
+<option value="all">Todos</option>
+<option value="ago_dic">Semestre Ago-Dic</option>
+<option value="ene_jun">Semestre Ene-Jun</option>
+<option value="verano">Verano</option>
+</select>
+<span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</div>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+<span class="material-symbols-outlined text-[20px]">date_range</span>
+</span>
+<select id="select-mes" class="h-10 rounded-lg border border-slate-200 bg-white pl-10 pr-8 text-sm font-medium text-slate-700 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 outline-none cursor-pointer appearance-none min-w-[180px]"></select>
+<span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</div>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+<span class="material-symbols-outlined text-[20px]">event</span>
+</span>
+<select id="select-anio" class="h-10 rounded-lg border border-slate-200 bg-white pl-10 pr-8 text-sm font-medium text-slate-700 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 outline-none cursor-pointer appearance-none min-w-[120px]"></select>
+<span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</div>
+<button id="btn-refresh-analytics" class="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-hover flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+                    Aplicar filtros
+                </button>
+</div>
+</div>
+<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<dt>
+<div class="absolute rounded-md bg-blue-500 p-3">
+<span class="material-symbols-outlined text-white">folder_open</span>
+</div>
+<p class="ml-16 truncate text-sm font-medium text-slate-500 dark:text-slate-400">Total de Reportes</p>
+</dt>
+<dd class="ml-16 flex items-baseline pb-1 sm:pb-2">
+<p id="metric-total" class="text-2xl font-bold text-slate-900 dark:text-white">—</p>
+<p class="ml-2 flex items-baseline text-sm font-semibold text-slate-400">
+<span class="material-symbols-outlined self-center flex-shrink-0 text-sm">sync</span>
+<span id="metric-updated">Actualizando…</span>
+</p>
+</dd>
+</div>
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<dt>
+<div class="absolute rounded-md bg-primary p-3">
+<span class="material-symbols-outlined text-white">timer</span>
+</div>
+<p class="ml-16 truncate text-sm font-medium text-slate-500 dark:text-slate-400">Nuevos Hoy</p>
+</dt>
+<dd class="ml-16 flex items-baseline pb-1 sm:pb-2">
+<p id="metric-hoy" class="text-2xl font-bold text-slate-900 dark:text-white">—</p>
+<p class="ml-2 flex items-baseline text-sm font-semibold text-slate-400">
+Hoy
+</p>
+</dd>
+</div>
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<dt>
+<div class="absolute rounded-md bg-green-500 p-3">
+<span class="material-symbols-outlined text-white">engineering</span>
+</div>
+<p class="ml-16 truncate text-sm font-medium text-slate-500 dark:text-slate-400">Resueltos</p>
+</dt>
+<dd class="ml-16 flex items-baseline pb-1 sm:pb-2">
+<p id="metric-resueltos" class="text-2xl font-bold text-slate-900 dark:text-white">—</p>
+<p class="ml-2 flex items-baseline text-sm font-semibold text-slate-400">
+Total
+</p>
+</dd>
+</div>
+<div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<dt>
+<div class="absolute rounded-md bg-amber-500 p-3">
+<span class="material-symbols-outlined text-white">pending_actions</span>
+</div>
+<p class="ml-16 truncate text-sm font-medium text-slate-500 dark:text-slate-400">Reportes Activos</p>
+</dt>
+<dd class="ml-16 flex items-baseline pb-1 sm:pb-2">
+<p id="metric-activos" class="text-2xl font-bold text-slate-900 dark:text-white">—</p>
+<p class="ml-2 flex items-baseline text-sm font-semibold text-slate-400">
+                        En cola
+                    </p>
+</dd>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-2">
+<div class="mb-6 flex items-center justify-between">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Áreas con más Reportes</h3>
+<button class="text-slate-400 hover:text-primary dark:hover:text-white">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<div class="relative h-64 w-full">
+<div id="top-areas-bars" class="absolute bottom-0 left-0 right-0 top-0 flex items-end justify-between gap-2 sm:gap-4 px-2"></div>
+</div>
+</div>
+<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<div class="mb-4 flex items-center justify-between">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Tipos de Fallas</h3>
+<button class="text-slate-400 hover:text-primary dark:hover:text-white">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<div class="flex h-64 flex-col items-center justify-center">
+<div id="donut-chart" class="relative h-48 w-48 rounded-full" style="background: conic-gradient(#1B396A 0% 100%);">
+<div class="absolute inset-0 m-auto h-32 w-32 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center">
+<div class="text-center">
+<span id="donut-total" class="block text-2xl font-bold text-slate-900 dark:text-white">—</span>
+<span class="text-xs text-slate-500">Total</span>
+</div>
+</div>
+</div>
+<div id="donut-legend" class="mt-4 grid w-full grid-cols-2 gap-2 text-xs"></div>
+</div>
+</div>
+<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-3">
+<div class="mb-6 flex items-center justify-between">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Tendencia de Tiempo de Resolución</h3>
+<div class="flex gap-2">
+<span class="inline-flex items-center gap-1 text-xs text-slate-500">
+<span class="h-2 w-2 rounded-full bg-primary"></span> Este Semestre
+                        </span>
+<span class="inline-flex items-center gap-1 text-xs text-slate-500">
+<span class="h-2 w-2 rounded-full bg-slate-300"></span> Semestre Pasado
+                        </span>
+</div>
+</div>
+<div class="relative h-64 w-full px-4">
+<div class="absolute inset-0 flex flex-col justify-between border-l border-b border-slate-200 text-xs text-slate-400 dark:border-slate-700">
+<div class="relative w-full border-t border-dashed border-slate-200 dark:border-slate-700"><span class="absolute -left-6 -top-2">5d</span></div>
+<div class="relative w-full border-t border-dashed border-slate-200 dark:border-slate-700"><span class="absolute -left-6 -top-2">4d</span></div>
+<div class="relative w-full border-t border-dashed border-slate-200 dark:border-slate-700"><span class="absolute -left-6 -top-2">3d</span></div>
+<div class="relative w-full border-t border-dashed border-slate-200 dark:border-slate-700"><span class="absolute -left-6 -top-2">2d</span></div>
+<div class="relative w-full border-t border-dashed border-slate-200 dark:border-slate-700"><span class="absolute -left-6 -top-2">1d</span></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 top-0 ml-1">
+<svg class="h-full w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100">
+<path d="M0,80 L20,70 L40,75 L60,60 L80,65 L100,50" fill="none" stroke="#cbd5e1" stroke-dasharray="4" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<path d="M0,60 L20,55 L40,40 L60,45 L80,30 L100,35" fill="none" stroke="#1B396A" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+<circle cx="0" cy="60" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+<circle cx="20" cy="55" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+<circle cx="40" cy="40" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+<circle cx="60" cy="45" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+<circle cx="80" cy="30" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+<circle cx="100" cy="35" fill="#1B396A" r="1.5" stroke="white" stroke-width="0.5"></circle>
+</svg>
+</div>
+<div class="absolute -bottom-6 left-0 right-0 flex justify-between text-xs text-slate-400">
+<span>Ago</span>
+<span>Sep</span>
+<span>Oct</span>
+<span>Nov</span>
+<span>Dic</span>
+<span>Ene</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<div class="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-700 dark:from-slate-900 dark:to-slate-900">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Registro General de Incidencias</h3>
+<div class="flex flex-col items-end gap-1">
+  <span id="active-filter" class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">—</span>
+  <span id="bucket-summary" class="text-xs font-medium text-slate-500 dark:text-slate-400">—</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full min-w-[880px] text-left text-sm text-slate-600 dark:text-slate-400">
+<thead class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-400">
+<tr>
+<th class="px-6 py-3 font-semibold">Folio</th>
+<th class="px-6 py-3 font-semibold">Ubicación</th>
+<th class="px-6 py-3 font-semibold">Tipo</th>
+<th class="px-6 py-3 font-semibold">Estado</th>
+<th class="px-6 py-3 font-semibold">Tiempo</th>
+</tr>
+</thead>
+<tbody id="recentes-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+{% if analytics_data and analytics_data.creados_buckets %}
+  {% set buckets = analytics_data.creados_buckets %}
+  {% set groups = [
+    ('hoy','Hoy'),
+    ('ayer','Ayer'),
+    ('semana_pasada','Semana pasada'),
+    ('mes_pasado','Mes pasado'),
+    ('anteriores','Anteriores')
+  ] %}
+  {% for key,label in groups %}
+    {% set rows = buckets.get(key, []) %}
+    <tr class="bg-slate-50 dark:bg-slate-800/50">
+      <td class="px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200" colspan="5">
+        <span class="inline-flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-primary/80"></span>
+          {{ label }} <span class="text-slate-400">({{ rows|length }})</span>
+        </span>
+      </td>
+    </tr>
+    {% if rows|length == 0 %}
+      <tr>
+        <td class="px-6 py-4 text-sm italic text-slate-400 dark:text-slate-500" colspan="5">Sin reportes en este rango</td>
+      </tr>
+    {% else %}
+      {% for r in rows %}
+        <tr class="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+          <td class="px-6 py-3.5 font-semibold text-slate-900 dark:text-white">#R-{{ r.id }}</td>
+          <td class="px-6 py-3.5">
+            <div class="font-medium text-slate-700 dark:text-slate-200">
+              {{ [r.edificio, r.area]|select|join(' - ') if (r.edificio or r.area) else 'Sin ubicación' }}
+            </div>
+            <div class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{{ r.titulo if r.titulo else 'Sin título' }}</div>
+          </td>
+          <td class="px-6 py-3.5 font-medium">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px] text-slate-400">build</span>
+              {{ r.area if r.area else '—' }}
+            </span>
+          </td>
+          <td class="px-6 py-3.5">
+            {% set estado = r.estado %}
+            {% if estado == 'Pendiente' %}
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800">{{ estado }}</span>
+            {% elif estado == 'En Proceso' %}
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ring-1 ring-inset bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:ring-blue-800">{{ estado }}</span>
+            {% elif estado == 'Resuelto' %}
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:ring-emerald-800">{{ estado }}</span>
+            {% else %}
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ring-1 ring-inset bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">{{ estado if estado else '—' }}</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-3.5">
+            <div class="font-medium text-slate-700 dark:text-slate-200">{{ r.fecha_creacion }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<script>
+(function () {
+  const elTotal = document.getElementById('metric-total');
+  const elActivos = document.getElementById('metric-activos');
+  const elHoy = document.getElementById('metric-hoy');
+  const elResueltos = document.getElementById('metric-resueltos');
+  const elUpdated = document.getElementById('metric-updated');
+  const btnRefresh = document.getElementById('btn-refresh-analytics');
+  const bars = document.getElementById('top-areas-bars');
+  const donut = document.getElementById('donut-chart');
+  const donutTotal = document.getElementById('donut-total');
+  const donutLegend = document.getElementById('donut-legend');
+  const recientesTbody = document.getElementById('recentes-tbody');
+  const bucketSummary = document.getElementById('bucket-summary');
+  const activeFilter = document.getElementById('active-filter');
+  const selectMes = document.getElementById('select-mes');
+  const selectAnio = document.getElementById('select-anio');
+  const selectSemestre = document.getElementById('select-semestre');
+
+  const COLORS = ['#1B396A', '#3b82f6', '#D4AF37', '#10b981', '#ef4444', '#a855f7'];
+  let lastTableHtml = recientesTbody ? recientesTbody.innerHTML : '';
+  let requestSeq = 0;
+
+  function timeAgo(fechaStr) {
+    if (!fechaStr) return '—';
+    const d = new Date(fechaStr.replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return '—';
+    const diff = Date.now() - d.getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins} min`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} h`;
+    const days = Math.floor(hrs / 24);
+    return `${days} d`;
+  }
+
+  function formatFecha(fechaStr) {
+    if (!fechaStr) return '—';
+    const d = new Date(fechaStr.replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(fechaStr);
+    return d.toLocaleString();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setText(el, value) {
+    if (el) el.textContent = value;
+  }
+
+  function renderBars(items) {
+    if (!bars) return;
+    const max = Math.max(1, ...items.map(i => i.cantidad));
+    bars.innerHTML = items.map((it, idx) => {
+      const h = Math.max(8, Math.round((it.cantidad / max) * 100));
+      const label = (it.nombre || '').length > 12 ? `${it.nombre.slice(0, 12)}…` : it.nombre;
+      return `
+        <div class="group relative flex w-full flex-col items-center gap-2">
+          <div class="relative w-full rounded-t-sm bg-blue-100 dark:bg-blue-900/20 group-hover:bg-blue-200 transition-all h-full flex items-end overflow-hidden">
+            <div class="w-full bg-primary transition-all duration-500 hover:opacity-90" style="height:${h}%;"></div>
+          </div>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400" title="${it.nombre}">${label}</span>
+          <div class="absolute bottom-full mb-2 hidden rounded bg-slate-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:block group-hover:opacity-100">${it.cantidad} Rep</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderDonut(items, total) {
+    if (!donut || !donutTotal || !donutLegend) return;
+    setText(donutTotal, String(total));
+
+    const top = items.slice(0, 4);
+    const sumTop = top.reduce((a, b) => a + b.cantidad, 0);
+    const otros = Math.max(0, total - sumTop);
+    const parts = [...top];
+    if (otros > 0) parts.push({ nombre: 'Otros', cantidad: otros });
+
+    let acc = 0;
+    const stops = parts.map((p, idx) => {
+      const pct = total > 0 ? (p.cantidad / total) * 100 : 0;
+      const from = acc;
+      acc += pct;
+      const color = COLORS[idx % COLORS.length];
+      return `${color} ${from.toFixed(2)}% ${acc.toFixed(2)}%`;
+    });
+    donut.style.background = `conic-gradient(${stops.join(', ')})`;
+
+    donutLegend.innerHTML = parts.slice(0, 4).map((p, idx) => {
+      const pct = total > 0 ? Math.round((p.cantidad / total) * 100) : 0;
+      const color = COLORS[idx % COLORS.length];
+      return `
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full" style="background:${color}"></span>
+          <span class="text-slate-600 dark:text-slate-300">${p.nombre} (${pct}%)</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function estadoPill(estado) {
+    const map = {
+      'Pendiente': 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800',
+      'En Proceso': 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:ring-blue-800',
+      'Resuelto': 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:ring-emerald-800',
+    };
+    const cls = map[estado] || 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
+    return `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ring-1 ring-inset ${cls}">${estado || '—'}</span>`;
+  }
+
+  function renderRecientes(rows) {
+    if (!recientesTbody) return;
+    recientesTbody.innerHTML = rows.map((r) => {
+      const ubic = [r.edificio, r.area].filter(Boolean).join(' - ') || 'Sin ubicación';
+      return `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">#R-${r.id}</td>
+          <td class="px-6 py-4">${ubic}</td>
+          <td class="px-6 py-4">${r.area || '—'}</td>
+          <td class="px-6 py-4">${estadoPill(r.estado)}</td>
+          <td class="px-6 py-4">${timeAgo(r.fecha_creacion)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function pickBucketLabel(ageDays) {
+    if (ageDays <= 0) return 'Hoy';
+    if (ageDays === 1) return 'Ayer';
+    if (ageDays >= 2 && ageDays <= 7) return 'Semana pasada';
+    if (ageDays >= 8 && ageDays <= 30) return 'Mes pasado';
+    return 'Anteriores';
+  }
+
+  function renderBucketsSummary(buckets) {
+    if (!bucketSummary) return;
+    const hoy = (buckets.hoy || []).length;
+    const ayer = (buckets.ayer || []).length;
+    const semana = (buckets.semana_pasada || []).length;
+    const mes = (buckets.mes_pasado || []).length;
+    const ant = (buckets.anteriores || []).length;
+    bucketSummary.textContent = `Hoy: ${hoy} · Ayer: ${ayer} · Semana: ${semana} · Mes: ${mes} · Ant.: ${ant}`;
+  }
+
+  function renderActiveFilterFromSelects() {
+    if (!activeFilter) return;
+    const y = selectAnio ? selectAnio.value : '—';
+    const periodo = selectSemestre ? selectSemestre.value : 'all';
+    const mes = selectMes ? selectMes.value : 'all';
+    const periodoLabel = {
+      'all': 'Todos',
+      'ene_jun': 'Semestre Ene-Jun',
+      'ago_dic': 'Semestre Ago-Dic',
+      'verano': 'Verano',
+    }[periodo] || 'Todos';
+    const mesLabel = mes === 'all' ? (periodo === 'all' ? 'Todos (Año)' : 'Todos (Periodo)') : `Mes ${mes}`;
+    activeFilter.textContent = `${periodoLabel} · ${mesLabel} · Año ${y}`;
+  }
+
+  function renderActiveFilterFromBackend(filtro) {
+    if (!activeFilter) return;
+    if (!filtro) return;
+    // Mantener diseño limpio en producción sin texto técnico de depuración.
+    if (!filtro) return;
+  }
+
+  function renderBucketsAsTable(buckets) {
+    if (!recientesTbody) return;
+    const groups = [
+      { key: 'hoy', label: 'Hoy' },
+      { key: 'ayer', label: 'Ayer' },
+      { key: 'semana_pasada', label: 'Semana pasada' },
+      { key: 'mes_pasado', label: 'Mes pasado' },
+      { key: 'anteriores', label: 'Anteriores' },
+    ];
+
+    let html = '';
+    groups.forEach((g) => {
+      const rows = buckets[g.key] || [];
+      html += `
+        <tr class="bg-slate-50 dark:bg-slate-800/50">
+          <td class="px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200" colspan="5">
+            <span class="inline-flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-primary/80"></span>
+              ${g.label} <span class="text-slate-400">(${rows.length})</span>
+            </span>
+          </td>
+        </tr>
+      `;
+      if (rows.length === 0) {
+        html += `
+          <tr>
+            <td class="px-6 py-4 text-sm italic text-slate-400 dark:text-slate-500" colspan="5">Sin reportes en este rango</td>
+          </tr>
+        `;
+        return;
+      }
+      html += rows.map((r) => {
+        const ubic = [r.edificio, r.area].filter(Boolean).join(' - ') || 'Sin ubicación';
+        const titulo = (r.titulo || '').trim();
+        const tituloEsc = escapeHtml(titulo);
+        return `
+          <tr class="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+            <td class="px-6 py-3.5 font-semibold text-slate-900 dark:text-white">#R-${r.id}</td>
+            <td class="px-6 py-3.5">
+              <div class="font-medium text-slate-700 dark:text-slate-200">${ubic}</div>
+              ${titulo ? `<div class="mt-0.5 text-xs text-slate-400 dark:text-slate-500 line-clamp-1" title="${tituloEsc}">${tituloEsc}</div>` : `<div class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">Sin título</div>`}
+            </td>
+            <td class="px-6 py-3.5 font-medium">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-slate-400">build</span>
+                ${r.area || '—'}
+              </span>
+            </td>
+            <td class="px-6 py-3.5">${estadoPill(r.estado)}</td>
+            <td class="px-6 py-3.5">
+              <div class="text-slate-700 dark:text-slate-200">${formatFecha(r.fecha_creacion)}</div>
+              <div class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">hace ${timeAgo(r.fecha_creacion)}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    });
+
+    recientesTbody.innerHTML = html;
+    lastTableHtml = html;
+  }
+
+  let timer = null;
+  function buildYears() {
+    if (!selectAnio) return;
+    const current = new Date().getFullYear();
+    const years = [current, current - 1, current - 2, current - 3];
+    selectAnio.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join('');
+    selectAnio.value = String(current);
+  }
+
+  function buildMonths() {
+    if (!selectMes) return;
+
+    const meses = [
+      { value: '1', label: 'Enero' },
+      { value: '2', label: 'Febrero' },
+      { value: '3', label: 'Marzo' },
+      { value: '4', label: 'Abril' },
+      { value: '5', label: 'Mayo' },
+      { value: '6', label: 'Junio' },
+      { value: '7', label: 'Julio' },
+      { value: '8', label: 'Agosto' },
+      { value: '9', label: 'Septiembre' },
+      { value: '10', label: 'Octubre' },
+      { value: '11', label: 'Noviembre' },
+      { value: '12', label: 'Diciembre' },
+    ];
+
+    const semestre = selectSemestre ? selectSemestre.value : 'all';
+    const allowed = new Set();
+
+    if (semestre === 'ene_jun') {
+      [1, 2, 3, 4, 5, 6].forEach((m) => allowed.add(String(m)));
+    } else if (semestre === 'ago_dic') {
+      [8, 9, 10, 11, 12].forEach((m) => allowed.add(String(m)));
+    } else if (semestre === 'verano') {
+      allowed.add('7');
+    } else {
+      meses.forEach((m) => allowed.add(m.value));
+    }
+
+    const allLabel = semestre === 'all' ? 'Todos (Año)' : 'Todos (Periodo)';
+    const currentValue = selectMes.value || 'all';
+
+    selectMes.innerHTML = [
+      `<option value="all">${allLabel}</option>`,
+      ...meses
+        .filter((m) => allowed.has(m.value))
+        .map((m) => `<option value="${m.value}">${m.label}</option>`),
+    ].join('');
+
+    // Mantener selección si es válida; si no, volver a "all"
+    const stillValid =
+      currentValue === 'all' || allowed.has(String(currentValue));
+    selectMes.value = stillValid ? String(currentValue) : 'all';
+  }
+
+  function getFilterParams() {
+    const year = selectAnio ? selectAnio.value : '';
+    const month = selectMes ? selectMes.value : 'all';
+    const period = selectSemestre ? selectSemestre.value : 'all';
+    const qs = new URLSearchParams();
+    if (year) qs.set('year', year);
+    if (month) qs.set('month', month);
+    if (period) qs.set('period', period);
+    return qs.toString();
+  }
+
+  async function loadAnalytics() {
+    const currentSeq = ++requestSeq;
+    try {
+      if (btnRefresh) btnRefresh.disabled = true;
+      renderActiveFilterFromSelects();
+      // No borrar SSR/último render mientras carga; solo indicamos estado arriba
+      if (elUpdated) elUpdated.textContent = 'Actualizando…';
+      const qs = getFilterParams();
+      const res = await fetch(`/api/admin/analytics?${qs}`, { headers: { 'Accept': 'application/json' } });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!ct.includes('application/json')) throw new Error(`Respuesta no-JSON (${ct || 'sin content-type'})`);
+      const json = await res.json();
+      if (currentSeq !== requestSeq) return;
+      if (!json.success) throw new Error('Sin success');
+      const d = json.data;
+      renderActiveFilterFromBackend(d.filtro);
+
+      try { setText(elTotal, String(d.total_reportes)); } catch {}
+      try { setText(elActivos, String(d.activos)); } catch {}
+      try { setText(elHoy, String(d.nuevos_hoy)); } catch {}
+      try { setText(elResueltos, String(d.resueltos)); } catch {}
+      if (elUpdated) elUpdated.textContent = `Actualizado ${new Date().toLocaleTimeString()}`;
+
+      try { renderBars(d.top_areas || []); } catch {}
+      try { renderDonut(d.top_areas || [], d.total_reportes || 0); } catch {}
+      const buckets = d.creados_buckets || {};
+      try { renderBucketsSummary(buckets); } catch {}
+      // Tabla completa agrupada por rangos (Hoy/Ayer/Semana/Mes/Ant.)
+      try {
+        const total = d?.filtro?.buckets_total ?? null;
+        if (total === 0 && recientesTbody) {
+          // Mensaje claro cuando no hay resultados
+          recientesTbody.innerHTML = `
+            <tr class="bg-slate-50/70 dark:bg-slate-800/40">
+              <td class="px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300" colspan="5">
+                Sin reportes para este filtro
+              </td>
+            </tr>
+          `;
+          lastTableHtml = recientesTbody.innerHTML;
+          renderBucketsAsTable({
+            hoy: [], ayer: [], semana_pasada: [], mes_pasado: [], anteriores: []
+          });
+        } else {
+          renderBucketsAsTable(buckets);
+        }
+      } catch (e) {
+        if (recientesTbody) {
+          recientesTbody.innerHTML = `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td class="px-6 py-4 text-sm text-slate-400 dark:text-slate-500" colspan="5">No se pudo renderizar la tabla</td>
+            </tr>
+          `;
+        }
+      }
+    } catch (e) {
+      if (currentSeq !== requestSeq) return;
+      if (elUpdated) elUpdated.textContent = 'Error al actualizar';
+      // Mostrar el error real en pantalla (sin depender de consola)
+      if (activeFilter) {
+        const msg = (e && e.message) ? e.message : String(e);
+        activeFilter.textContent = `${activeFilter.textContent}  |  Error: ${msg}`;
+      }
+      // Restaurar última tabla conocida si existe
+      if (recientesTbody && lastTableHtml) {
+        recientesTbody.innerHTML = lastTableHtml;
+      }
+    } finally {
+      if (currentSeq === requestSeq && btnRefresh) btnRefresh.disabled = false;
+    }
+  }
+
+  if (btnRefresh) btnRefresh.addEventListener('click', loadAnalytics);
+  if (selectMes) selectMes.addEventListener('change', renderActiveFilterFromSelects);
+  if (selectAnio) selectAnio.addEventListener('change', renderActiveFilterFromSelects);
+  if (selectSemestre) selectSemestre.addEventListener('change', () => {
+    buildMonths();
+    // Si el usuario solo elige periodo, por defecto mostramos "Todos (Periodo)"
+    if (selectMes) selectMes.value = 'all';
+    renderActiveFilterFromSelects();
+  });
+
+  buildYears();
+  // Defaults: semestre actual puede quedar en "all" para generales por año
+  if (selectSemestre) selectSemestre.value = 'all';
+  buildMonths();
+  renderActiveFilterFromSelects();
+  loadAnalytics();
+  // Actualización manual mediante botón para confirmar filtros seleccionados.
+  timer = null;
+
+  window.addEventListener('beforeunload', function () {
+    if (timer) clearInterval(timer);
+  });
+})();
+</script>
+</body></html>
+

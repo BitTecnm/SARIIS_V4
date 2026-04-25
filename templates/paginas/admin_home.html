@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Administración - TecNM Minatitlán</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100/80 font-display text-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 dark:text-slate-100">
+<header class="sticky top-0 z-50 w-full border-b border-slate-200/90 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
+<div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<img alt="Logotipo Oficial Instituto Tecnológico de Minatitlán" class="h-full w-full object-contain filter drop-shadow-sm" src="https://minatitlan.tecnm.mx/wp-content/uploads/2023/01/Logo.png"/>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">TecNM Minatitlán</h1>
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400">Administración</p>
+</div>
+</div>
+<div class="flex flex-1 flex-wrap items-center justify-end gap-4 md:flex-initial">
+<nav class="flex flex-wrap items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 dark:border-slate-700 dark:bg-slate-800/60">
+<a class="rounded-full px-4 py-2 text-sm font-semibold text-primary dark:text-blue-400" href="{{ url_for('admin_home') }}">Inicio admin</a>
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('direccion') }}">Analíticas</a>
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('admin_reportes') }}">Reportes</a>
+</nav>
+<div class="flex items-center gap-3 border-l border-slate-200 pl-4 dark:border-slate-700">
+<a class="text-sm font-bold text-red-600 hover:text-red-700" href="{{ url_for('logout') }}">Salir</a>
+<div class="hidden h-8 w-px bg-slate-200 sm:block dark:bg-slate-700"></div>
+<div class="flex flex-col items-end hidden sm:flex">
+<span class="text-sm font-bold text-slate-900 dark:text-white">{{ user.nombre }}</span>
+<span class="text-xs text-slate-500 dark:text-slate-400">{{ user.rol }}</span>
+</div>
+<div class="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-primary/20 bg-primary/10 dark:border-primary/25 dark:bg-primary/20">
+<img class="h-full w-full object-cover" src="https://ui-avatars.com/api/?name={{ user.nombre | replace(' ', '+') }}&background=1B396A&color=fff&rounded=true&size=80" alt="Avatar {{ user.nombre }}">
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 p-4 pb-12 lg:p-8">
+<section class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-primary via-primary to-blue-950 p-8 text-white shadow-xl dark:border-slate-700/80">
+<div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl"></div>
+<div class="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl"></div>
+<div class="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_minmax(0,1fr)] lg:items-end">
+<div>
+<span class="inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-amber-500/15 px-3 py-1 text-xs font-bold tracking-wide text-amber-50">
+<span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+Zona administrativa
+</span>
+<h2 class="mt-4 text-3xl font-bold tracking-tight lg:text-4xl">Panel de administración</h2>
+<p class="mt-3 max-w-xl text-sm leading-relaxed text-blue-100/95">Centralice la revisión de incidencias y el seguimiento institucional. Use los módulos siguientes; cada uno abre una vista dedicada.</p>
+</div>
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 lg:gap-2">
+<div class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+<p class="text-[11px] font-semibold uppercase tracking-wider text-blue-100/80">Enfoque</p>
+<p class="mt-1 text-sm font-medium text-white">Gestión y transparencia</p>
+</div>
+<div class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+<p class="text-[11px] font-semibold uppercase tracking-wider text-blue-100/80">Alcance</p>
+<p class="mt-1 text-sm font-medium text-white">Reportes del campus</p>
+</div>
+<div class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+<p class="text-[11px] font-semibold uppercase tracking-wider text-blue-100/80">Acceso</p>
+<p class="mt-1 text-sm font-medium text-white">Solo personal autorizado</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+<a href="{{ url_for('admin_reportes') }}" class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ring-1 ring-transparent transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg hover:ring-primary/10 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-primary/30">
+<div class="absolute right-0 top-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-sky-500/10 blur-2xl transition group-hover:bg-sky-500/20"></div>
+<div class="relative flex items-start justify-between">
+<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200">
+<span class="material-symbols-outlined text-[26px]">assignment</span>
+</div>
+<span class="material-symbols-outlined text-slate-300 transition group-hover:text-primary dark:text-slate-600 dark:group-hover:text-blue-400">arrow_outward</span>
+</div>
+<h3 class="relative mt-5 text-lg font-bold text-slate-900 dark:text-white">Reportes</h3>
+<p class="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Listado completo, filtros por estado y actualización del seguimiento operativo.</p>
+<span class="relative mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-blue-400">Abrir módulo <span class="material-symbols-outlined text-[14px]">chevron_right</span></span>
+</a>
+
+<a href="{{ url_for('direccion') }}" class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ring-1 ring-transparent transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg hover:ring-primary/10 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-primary/30">
+<div class="absolute right-0 top-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-indigo-500/10 blur-2xl transition group-hover:bg-indigo-500/20"></div>
+<div class="relative flex items-start justify-between">
+<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200">
+<span class="material-symbols-outlined text-[26px]">analytics</span>
+</div>
+<span class="material-symbols-outlined text-slate-300 transition group-hover:text-primary dark:text-slate-600 dark:group-hover:text-blue-400">arrow_outward</span>
+</div>
+<h3 class="relative mt-5 text-lg font-bold text-slate-900 dark:text-white">Analíticas</h3>
+<p class="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Indicadores, tendencias y consolidado por periodo para la dirección.</p>
+<span class="relative mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-blue-400">Abrir módulo <span class="material-symbols-outlined text-[14px]">chevron_right</span></span>
+</a>
+
+<a href="{{ url_for('ayuda') }}" class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ring-1 ring-transparent transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg hover:ring-primary/10 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-primary/30">
+<div class="absolute right-0 top-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-amber-500/10 blur-2xl transition group-hover:bg-amber-500/20"></div>
+<div class="relative flex items-start justify-between">
+<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+<span class="material-symbols-outlined text-[26px]">help</span>
+</div>
+<span class="material-symbols-outlined text-slate-300 transition group-hover:text-primary dark:text-slate-600 dark:group-hover:text-blue-400">arrow_outward</span>
+</div>
+<h3 class="relative mt-5 text-lg font-bold text-slate-900 dark:text-white">Ayuda</h3>
+<p class="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Preguntas frecuentes y lineamientos de uso del sistema SARIIS.</p>
+<span class="relative mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-blue-400">Abrir módulo <span class="material-symbols-outlined text-[14px]">chevron_right</span></span>
+</a>
+</section>
+
+<section class="grid gap-4 lg:grid-cols-2">
+<div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<div class="flex items-center gap-2 text-slate-900 dark:text-white">
+<span class="material-symbols-outlined text-primary dark:text-blue-400">info</span>
+<h3 class="text-base font-bold">Buenas prácticas</h3>
+</div>
+<ul class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-400">
+<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>Priorice el cambio de estado en <strong class="text-slate-800 dark:text-slate-200">Reportes</strong> para mantener el seguimiento al día.</li>
+<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>Use <strong class="text-slate-800 dark:text-slate-200">Analíticas</strong> para contexto global y filtros por periodo.</li>
+<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>Cierre sesión con <strong class="text-slate-800 dark:text-slate-200">Salir</strong> al terminar, especialmente en equipos compartidos.</li>
+</ul>
+</div>
+<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-6 dark:border-slate-600 dark:bg-slate-800/40">
+<p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Institucional</p>
+<p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Este panel está pensado para la operación diaria de la dirección. Los datos mostrados provienen del registro de reportes de la comunidad tecnológica.</p>
+<p class="mt-4 text-xs text-slate-500 dark:text-slate-500">SARIIS · Sistema de atención y registro de incidencias</p>
+</div>
+</section>
+</main>
+</body>
+</html>

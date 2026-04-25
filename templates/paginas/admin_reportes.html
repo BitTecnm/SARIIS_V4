@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gestión de reportes - Administración ITM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<header class="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
+<div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="flex h-12 w-12 items-center justify-center">
+<img alt="Logotipo Oficial Instituto Tecnológico de Minatitlán" class="h-full w-full object-contain filter drop-shadow-sm" src="https://minatitlan.tecnm.mx/wp-content/uploads/2023/01/Logo.png"/>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">TecNM Minatitlán</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">Administración - Gestión de reportes</p>
+</div>
+</div>
+<nav class="hidden md:flex flex-wrap items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 dark:border-slate-700 dark:bg-slate-800/60">
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('admin_home') }}">Inicio admin</a>
+<a class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white" href="{{ url_for('direccion') }}">Analíticas</a>
+<a class="rounded-full px-4 py-2 text-sm font-semibold text-primary dark:text-blue-400" href="{{ url_for('admin_reportes') }}">Reportes</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-3 border-l border-slate-200 pl-4 dark:border-slate-800">
+<a class="text-sm font-bold text-red-600 hover:text-red-700" href="{{ url_for('logout') }}">Salir</a>
+<div class="hidden h-8 w-px bg-slate-200 sm:block dark:bg-slate-700"></div>
+<div class="flex flex-col items-end hidden sm:flex">
+<span class="text-sm font-bold text-slate-900 dark:text-white">{{ user.nombre }}</span>
+<span class="text-xs text-slate-500 dark:text-slate-400">{{ user.rol }}</span>
+</div>
+<div class="h-10 w-10 overflow-hidden rounded-full border-2 border-primary/20 bg-primary/10 dark:border-primary/20 dark:bg-primary/20">
+<img class="h-full w-full object-cover" src="https://ui-avatars.com/api/?name={{ user.nombre | replace(' ', '+') }}&background=1B396A&color=fff&rounded=true&size=80" alt="Avatar {{ user.nombre }}">
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<main class="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-8">
+<div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+<div>
+<h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Gestión de reportes</h2>
+<p class="text-slate-500 dark:text-slate-400">Consulta todos los reportes registrados y actualiza su estado operativo.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</span>
+<select id="filtro-estado" class="h-10 rounded-lg border border-slate-200 bg-white pl-10 pr-8 text-sm font-medium text-slate-700 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 outline-none cursor-pointer appearance-none min-w-[200px]">
+<option value="todos">Todos los estados</option>
+<option value="Pendiente">Pendiente</option>
+<option value="En Proceso">En proceso</option>
+<option value="Resuelto">Resuelto</option>
+</select>
+<span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</div>
+<button type="button" id="btn-refrescar-lista" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+Actualizar lista
+</button>
+</div>
+</div>
+
+<div id="status-banner" class="mb-4 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"></div>
+<div id="error-banner" class="mb-4 hidden rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"></div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+<div class="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-700 dark:from-slate-900 dark:to-slate-900">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<h3 class="text-base font-bold text-slate-900 dark:text-white">Registro completo</h3>
+<span id="conteo-reportes" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">—</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full min-w-[960px] text-left text-sm text-slate-600 dark:text-slate-400">
+<thead class="border-b border-slate-200 bg-slate-50/95 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-400">
+<tr>
+<th class="px-5 py-3 font-semibold">Folio</th>
+<th class="px-5 py-3 font-semibold">Reporte</th>
+<th class="px-5 py-3 font-semibold">Ubicación</th>
+<th class="px-5 py-3 font-semibold">Tipo</th>
+<th class="px-5 py-3 font-semibold">Reportante</th>
+<th class="px-5 py-3 font-semibold">Fecha</th>
+<th class="px-5 py-3 font-semibold">Estado</th>
+</tr>
+</thead>
+<tbody id="tbody-reportes" class="divide-y divide-slate-100 dark:divide-slate-800">
+{% for r in reportes %}
+<tr class="fila-reporte transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40" data-estado="{{ r.estado or '' }}">
+<td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">#R-{{ r.id }}</td>
+<td class="px-5 py-3.5">
+<div class="max-w-xs font-medium text-slate-800 dark:text-slate-100">{{ r.titulo }}</div>
+{% if r.descripcion %}
+<div class="mt-0.5 line-clamp-2 max-w-xs text-xs text-slate-500 dark:text-slate-400">{{ r.descripcion }}</div>
+{% endif %}
+</td>
+<td class="px-5 py-3.5 text-slate-700 dark:text-slate-200">
+{% if r.edificio and r.area %}{{ r.edificio }} - {{ r.area }}{% elif r.edificio %}{{ r.edificio }}{% elif r.area %}{{ r.area }}{% else %}<span class="text-slate-400">—</span>{% endif %}
+</td>
+<td class="px-5 py-3.5 font-medium">{{ r.area or '—' }}</td>
+<td class="px-5 py-3.5">
+<div class="text-slate-800 dark:text-slate-200">{{ r.reportante_nombre or '—' }}</div>
+<div class="text-xs text-slate-500 dark:text-slate-400">{{ r.reportante_control or '' }}</div>
+</td>
+<td class="px-5 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-200">{{ r.fecha_creacion }}</td>
+<td class="px-5 py-3.5">
+<select class="select-estado h-9 w-full min-w-[140px] rounded-lg border border-slate-200 bg-white px-2 text-sm font-medium text-slate-800 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" data-id="{{ r.id }}" data-prev="{{ r.estado or 'Pendiente' }}">
+<option value="Pendiente" {% if (r.estado or '') == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+<option value="En Proceso" {% if (r.estado or '') == 'En Proceso' %}selected{% endif %}>En proceso</option>
+<option value="Resuelto" {% if (r.estado or '') == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+</select>
+</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="7" class="px-6 py-10 text-center text-sm italic text-slate-500 dark:text-slate-400">No hay reportes registrados en el sistema.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<script>
+(function () {
+  const tbody = document.getElementById('tbody-reportes');
+  const filtroEstado = document.getElementById('filtro-estado');
+  const btnRefrescar = document.getElementById('btn-refrescar-lista');
+  const statusBanner = document.getElementById('status-banner');
+  const errorBanner = document.getElementById('error-banner');
+  const conteo = document.getElementById('conteo-reportes');
+
+  function showStatus(msg) {
+    if (!statusBanner) return;
+    statusBanner.textContent = msg;
+    statusBanner.classList.remove('hidden');
+    if (errorBanner) errorBanner.classList.add('hidden');
+    clearTimeout(showStatus._t);
+    showStatus._t = setTimeout(function () { statusBanner.classList.add('hidden'); }, 3500);
+  }
+
+  function showError(msg) {
+    if (!errorBanner) return;
+    errorBanner.textContent = msg;
+    errorBanner.classList.remove('hidden');
+    if (statusBanner) statusBanner.classList.add('hidden');
+  }
+
+  function aplicarFiltro() {
+    if (!tbody || !filtroEstado) return;
+    const v = filtroEstado.value;
+    const filas = tbody.querySelectorAll('tr.fila-reporte');
+    filas.forEach(function (tr) {
+      const e = tr.getAttribute('data-estado') || '';
+      tr.classList.toggle('hidden', v !== 'todos' && e !== v);
+    });
+    const visibles = Array.from(filas).filter(function (tr) { return !tr.classList.contains('hidden'); }).length;
+    if (conteo) conteo.textContent = visibles + ' visibles · ' + filas.length + ' total';
+  }
+
+  function bindSelects() {
+    if (!tbody) return;
+    tbody.querySelectorAll('select.select-estado').forEach(function (sel) {
+      sel.dataset.prev = sel.value;
+      sel.addEventListener('change', async function () {
+        const id = sel.getAttribute('data-id');
+        const nuevo = sel.value;
+        const anterior = sel.dataset.prev || nuevo;
+        try {
+          const res = await fetch('/api/admin/reportes/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ estado: nuevo }),
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.success) {
+            sel.value = anterior;
+            showError(data.message || 'No se pudo actualizar el estado');
+            return;
+          }
+          sel.dataset.prev = nuevo;
+          const tr = sel.closest('tr.fila-reporte');
+          if (tr) tr.setAttribute('data-estado', nuevo);
+          aplicarFiltro();
+          showStatus('Estado actualizado correctamente (#R-' + id + ')');
+        } catch (e) {
+          sel.value = anterior;
+          showError('Error de conexión al guardar');
+        }
+      });
+    });
+  }
+
+  async function refrescarLista() {
+    if (!tbody) return;
+    if (btnRefrescar) btnRefrescar.disabled = true;
+    try {
+      const res = await fetch('/api/admin/reportes', { headers: { Accept: 'application/json' } });
+      const json = await res.json();
+      if (!json.success || !Array.isArray(json.reportes)) throw new Error('Respuesta inválida');
+      const rows = json.reportes;
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-10 text-center text-sm italic text-slate-500 dark:text-slate-400">No hay reportes registrados en el sistema.</td></tr>';
+        if (conteo) conteo.textContent = '0 total';
+        return;
+      }
+      tbody.innerHTML = rows.map(function (r) {
+        const ubic = [r.edificio, r.area].filter(Boolean).join(' - ') || '—';
+        const desc = (r.descripcion || '').trim();
+        const descHtml = desc ? '<div class="mt-0.5 line-clamp-2 max-w-xs text-xs text-slate-500 dark:text-slate-400">' + desc.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' : '';
+        const selP = r.estado === 'Pendiente' ? 'selected' : '';
+        const selE = r.estado === 'En Proceso' ? 'selected' : '';
+        const selR = r.estado === 'Resuelto' ? 'selected' : '';
+        const est = r.estado || 'Pendiente';
+        return (
+          '<tr class="fila-reporte transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40" data-estado="' + String(est).replace(/"/g, '&quot;') + '">' +
+          '<td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">#R-' + r.id + '</td>' +
+          '<td class="px-5 py-3.5"><div class="max-w-xs font-medium text-slate-800 dark:text-slate-100">' + String(r.titulo || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' + descHtml + '</td>' +
+          '<td class="px-5 py-3.5 text-slate-700 dark:text-slate-200">' + String(ubic).replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</td>' +
+          '<td class="px-5 py-3.5 font-medium">' + String(r.area || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</td>' +
+          '<td class="px-5 py-3.5"><div class="text-slate-800 dark:text-slate-200">' + String(r.reportante_nombre || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' +
+          '<div class="text-xs text-slate-500 dark:text-slate-400">' + String(r.reportante_control || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div></td>' +
+          '<td class="px-5 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-200">' + String(r.fecha_creacion || '') + '</td>' +
+          '<td class="px-5 py-3.5">' +
+          '<select class="select-estado h-9 w-full min-w-[140px] rounded-lg border border-slate-200 bg-white px-2 text-sm font-medium text-slate-800 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" data-id="' + r.id + '" data-prev="' + String(est).replace(/"/g, '&quot;') + '">' +
+          '<option value="Pendiente"' + (selP ? ' selected' : '') + '>Pendiente</option>' +
+          '<option value="En Proceso"' + (selE ? ' selected' : '') + '>En proceso</option>' +
+          '<option value="Resuelto"' + (selR ? ' selected' : '') + '>Resuelto</option>' +
+          '</select></td></tr>'
+        );
+      }).join('');
+      bindSelects();
+      aplicarFiltro();
+      showStatus('Lista actualizada');
+    } catch (e) {
+      showError('No se pudo cargar la lista');
+    } finally {
+      if (btnRefrescar) btnRefrescar.disabled = false;
+    }
+  }
+
+  if (filtroEstado) filtroEstado.addEventListener('change', aplicarFiltro);
+  if (btnRefrescar) btnRefrescar.addEventListener('click', refrescarLista);
+  bindSelects();
+  aplicarFiltro();
+})();
+</script>
+</body>
+</html>

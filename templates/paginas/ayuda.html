@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ayuda - TecNM Minatitlán</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<header class="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
+<div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="flex h-12 w-12 items-center justify-center">
+<img alt="Logotipo Oficial Instituto Tecnológico de Minatitlán" class="h-full w-full object-contain filter drop-shadow-sm" src="https://minatitlan.tecnm.mx/wp-content/uploads/2023/01/Logo.png"/>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">TecNM Minatitlán</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">Sistema de Mantenimiento</p>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" href="/panel">Inicio</a>
+<a class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" href="/mis-reportes">Mis Reportes</a>
+<a class="text-sm font-medium text-primary hover:text-primary-hover dark:text-blue-400" href="/ayuda">Ayuda</a>
+<a class="text-sm font-bold text-red-600 hover:text-red-700" href="{{ url_for('logout') }}">Salir</a>
+</nav>
+<div class="flex items-center gap-4">
+<div id="btn-perfil" class="flex items-center gap-3 border-l border-slate-200 pl-4 dark:border-slate-800 cursor-pointer" title="Ver perfil">
+<div class="flex flex-col items-end hidden sm:flex">
+<span class="text-sm font-bold text-slate-900 dark:text-white">{{ user.nombre }}</span>
+<span class="text-xs text-slate-500 dark:text-slate-400">{{ user.rol }}</span>
+</div>
+<div class="h-10 w-10 overflow-hidden rounded-full bg-slate-200">
+<img alt="Profile" class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW8hhvQIWKsHP1jgM4RR2vCFe7tFoJGhwajgxX2XXIVmka3071EKQMbZClecJT-Ove-ueB33686uOBpplTD6jYQlmvG67FILAPPn9ks6Bn6eiK6hNimk1jN5JBxLyew4SglF963VzIRM1zw4cJMaZ3pmSk_r5fynwp0Hi4eJUc60g5RHoCvFNT4wds4A8mr8GuduM8yf74BJX2RJRwi5VKx4b-8pTv9sj7bbbZyzVdIQYeQsa9EjBi462mos1WKT_XS7WTEb65vt8k"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 lg:p-8">
+<div class="flex items-center justify-between gap-3">
+  <button id="btn-volver" type="button" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+    Volver
+  </button>
+  <span class="hidden sm:inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-800 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
+    <span class="material-symbols-outlined text-[16px]">info</span>
+    Centro de ayuda
+  </span>
+</div>
+<div id="modal-perfil" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm">
+<div class="flex min-h-screen items-center justify-center p-4">
+<div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+<div class="flex items-center justify-between border-b border-slate-200 p-6 dark:border-slate-800">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white">Mi Perfil</h3>
+<button id="btn-cerrar-modal" class="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6">
+<div class="space-y-3">
+<div class="text-center">
+<h4 class="text-2xl font-bold text-slate-900 dark:text-white">{{ user.nombre }}</h4>
+<p class="text-sm text-slate-500 dark:text-slate-400">{{ user.rol }}</p>
+</div>
+<div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400">Número de Control</p>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">{{ user.numero_control }}</p>
+</div>
+<div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400">Correo Institucional</p>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">{{ user.correo_institucional if user.correo_institucional else 'No especificado' }}</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<section class="rounded-2xl bg-gradient-to-r from-primary to-blue-900 p-8 text-white shadow-lg">
+<h2 class="text-3xl font-bold tracking-tight mb-2">Centro de Ayuda</h2>
+<p class="text-blue-100/90">Resuelve dudas frecuentes y aprende cómo usar el sistema de reportes de forma rápida.</p>
+</section>
+
+<section class="space-y-3">
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Qué pasa con los reportes que envío?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Tu reporte se guarda con tu usuario, recibe folio y estado inicial <strong>Pendiente</strong>. Después mantenimiento lo revisa y actualiza su progreso.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Cómo hacer un reporte correctamente?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Describe el problema con un título claro, agrega área/edificio y explica el impacto. Evita textos genéricos para que sea atendido más rápido.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">Pasos para reportar una incidencia<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<ol class="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+<li>Inicia sesión con tu cuenta institucional.</li>
+<li>Entra al panel y crea un nuevo reporte.</li>
+<li>Completa título, ubicación y descripción.</li>
+<li>Envía y verifica que aparezca en Mis Reportes.</li>
+<li>Consulta su estado periódicamente.</li>
+</ol>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Por qué no veo un reporte que acabo de crear?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Revisa que estés en la cuenta correcta, quita filtros activos y recarga la página. Si persiste, cierra sesión e ingresa de nuevo.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Puedo editar o eliminar un reporte?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Los reportes forman parte del historial institucional, por lo que no se eliminan desde el perfil de usuario. Si hubo error, crea uno nuevo con la corrección.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Qué significan los estados del reporte?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300"><strong>Pendiente:</strong> recién recibido. <strong>En Proceso:</strong> ya se está atendiendo. <strong>Resuelto:</strong> caso finalizado.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Cuánto tarda en atenderse un reporte?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Depende de la prioridad, complejidad y disponibilidad del equipo. Los casos de seguridad o riesgo suelen priorizarse primero.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Qué tipo de problemas sí debo reportar?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Fallas de infraestructura, electricidad, equipo de cómputo, clima, mobiliario dañado o condiciones inseguras dentro del plantel.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Qué información acelera la atención?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Ubicación exacta (edificio/salón), horario donde ocurre, descripción concreta y si afecta clases o seguridad de personas.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Puedo dar seguimiento desde mi cuenta?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Sí. En <strong>Mis Reportes</strong> puedes consultar todos tus reportes y filtrar por estado para revisar el avance de cada caso.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Qué hago si no puedo iniciar sesión?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Verifica número de control y contraseña. Si el problema continúa, solicita apoyo al área técnica para validar tu cuenta.</p>
+</details>
+
+<details class="faq-item rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all open:border-primary dark:border-slate-700 dark:bg-slate-900">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">¿Se pueden reportar incidencias repetidas?<span class="material-symbols-outlined faq-icon text-slate-400">expand_more</span></summary>
+<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Sí, pero intenta revisar tus reportes previos para evitar duplicados. Si el problema reaparece, crea uno nuevo indicando que es reincidencia.</p>
+</details>
+</section>
+</main>
+
+<script>
+(function () {
+  const btnVolver = document.getElementById('btn-volver');
+  const btnPerfil = document.getElementById('btn-perfil');
+  const modalPerfil = document.getElementById('modal-perfil');
+  const btnCerrarModal = document.getElementById('btn-cerrar-modal');
+  const faqItems = document.querySelectorAll('.faq-item');
+
+  if (btnVolver) {
+    btnVolver.addEventListener('click', function () {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/panel';
+      }
+    });
+  }
+
+  if (btnPerfil && modalPerfil) {
+    btnPerfil.addEventListener('click', function () {
+      modalPerfil.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+  }
+
+  if (btnCerrarModal && modalPerfil) {
+    btnCerrarModal.addEventListener('click', function () {
+      modalPerfil.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    });
+  }
+
+  if (modalPerfil) {
+    modalPerfil.addEventListener('click', function (e) {
+      if (e.target === modalPerfil) {
+        modalPerfil.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modalPerfil && !modalPerfil.classList.contains('hidden')) {
+      modalPerfil.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+  });
+
+  faqItems.forEach(function (item) {
+    item.addEventListener('toggle', function () {
+      const icon = item.querySelector('.faq-icon');
+      if (icon) {
+        icon.textContent = item.open ? 'expand_less' : 'expand_more';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

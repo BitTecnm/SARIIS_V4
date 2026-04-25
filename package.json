@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"  },
+  "scripts": {
+    "build-css": "tailwindcss -i ./statics/css/tailwind.css -o ./statics/css/output.css",
+    "watch-css": "tailwindcss -i ./statics/css/tailwind.css -o ./statics/css/output.css --watch"  }
+}
